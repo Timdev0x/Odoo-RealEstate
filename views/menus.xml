@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Main Menu -->
+    <menuitem id="menu_real_estate_root" 
+              name="Real Estate" 
+              sequence="10"
+              web_icon="real_estate_management,static/description/icon.png"/>
+
+    <!-- Properties Submenu -->
+    <menuitem id="menu_property_root" 
+              name="Properties" 
+              parent="menu_real_estate_root"
+              sequence="10"/>
+    <menuitem id="menu_properties" 
+              name="All Properties" 
+              parent="menu_property_root"
+              action="action_property_tree"
+              sequence="10"/>
+    <menuitem id="menu_property_types" 
+              name="Property Types" 
+              parent="menu_property_root"
+              action="action_property_type"
+              sequence="20"/>
+
+    <!-- Tenants Submenu -->
+    <menuitem id="menu_tenant_root" 
+              name="Tenants" 
+              parent="menu_real_estate_root"
+              sequence="20"/>
+    <menuitem id="menu_tenants" 
+              name="All Tenants" 
+              parent="menu_tenant_root"
+              action="action_tenant_tree"
+              sequence="10"/>
+    <menuitem id="menu_tenancy_agreements" 
+              name="Tenancy Agreements" 
+              parent="menu_tenant_root"
+              action="action_tenancy_agreement"
+              sequence="20"/>
+
+    <!-- Maintenance Submenu -->
+    <menuitem id="menu_maintenance_root" 
+              name="Maintenance" 
+              parent="menu_real_estate_root"
+              sequence="30"/>
+    <menuitem id="menu_maintenance_requests" 
+              name="Maintenance Requests" 
+              parent="menu_maintenance_root"
+              action="action_maintenance_request"
+              sequence="10"/>
+    <menuitem id="menu_maintenance_teams" 
+              name="Maintenance Teams" 
+              parent="menu_maintenance_root"
+              action="action_maintenance_team"
+              sequence="20"/>
+
+    <!-- Reporting -->
+    <menuitem id="menu_reports" 
+              name="Reports" 
+              parent="menu_real_estate_root"
+              sequence="40"/>
+    <menuitem id="menu_property_reports" 
+              name="Property Reports" 
+              parent="menu_reports"
+              sequence="10"/>
+    <menuitem id="menu_financial_reports" 
+              name="Financial Reports" 
+              parent="menu_reports"
+              sequence="20"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_configuration" 
+              name="Configuration" 
+              parent="menu_real_estate_root"
+              sequence="50"/>
+    <menuitem id="menu_property_settings" 
+              name="Settings" 
+              parent="menu_configuration"
+              action="action_property_settings"
+              sequence="10"/>
+</odoo>

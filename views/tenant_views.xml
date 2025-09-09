@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tenant Tree View -->
+    <record id="view_tenant_tree" model="ir.ui.view">
+        <field name="name">real.estate.tenant.tree</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="lease_status == 'expired'" decoration-success="lease_status == 'active'" decoration-info="lease_status == 'draft'" decoration-warning="lease_status == 'terminated'">
+                <field name="name"/>
+                <field name="property_id" optional="show"/>
+                <field name="lease_start_date"/>
+                <field name="lease_end_date"/>
+                <field name="monthly_rent" sum="Total"/>
+                <field name="security_deposit" sum="Total"/>
+                <field name="lease_status"/>
+                <field name="days_remaining" widget="progressbar" options="{'current_value': days_remaining, 'max_value': 365, 'editable': false}" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Tenant Form View -->
+    <record id="view_tenant_form" model="ir.ui.view">
+        <field name="name">real.estate.tenant.form</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <form string="Tenant">
+                <header>
+                    <field name="lease_status" widget="statusbar" statusbar_visible="draft,active,expired,terminated" statusbar_colors='{"draft": "blue", "active": "green", "expired": "red", "terminated": "gray"}'/>
+                    <button name="action_activate_lease" type="object" string="Activate Lease" class="oe_highlight" attrs="{'invisible': [('lease_status', '!=', 'draft')]}"/>
+                    <button name="action_terminate_lease" type="object" string="Terminate Lease" class="oe_highlight" attrs="{'invisible': [('lease_status', '!=', 'active')]}" confirm="Are you sure you want to terminate this lease?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Tenant Name"/>
+                        </h1>
+                        <h2>
+                            <field name="property_id" placeholder="Property" options="{'no_open': True}" class="text-muted"/>
+                        </h2>
+                    </div>
+                    
+                    <notebook>
+                        <page string="Lease Details">
+                            <group>
+                                <group>
+                                    <field name="partner_id" options="{'no_open': True}"/>
+                                    <field name="property_id" options="{'no_open': True}" attrs="{'readonly': [('id', '!=', False)]}"/>
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                    <field name="mobile"/>
+                                </group>
+                                <group>
+                                    <field name="lease_start_date" attrs="{'readonly': [('id', '!=', False)]}"/>
+                                    <field name="lease_end_date" attrs="{'readonly': [('id', '!=', False)]}"/>
+                                    <field name="lease_duration" readonly="1"/>
+                                    <field name="monthly_rent"/>
+                                    <field name="security_deposit"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                            </group>
+                            
+                            <group>
+                                <group>
+                                    <field name="payment_term_id"/>
+                                    <field name="payment_journal_id"/>
+                                </group>
+                                <group>
+                                    <field name="days_remaining" widget="progressbar" options="{'current_value': days_remaining, 'max_value': 365, 'editable': false}" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Emergency Contact">
+                            <group>
+                                <group>
+                                    <field name="emergency_contact"/>
+                                    <field name="emergency_phone"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Documents">
+                            <group>
+                                <group>
+                                    <label for="id_proof" string="ID Proof"/>
+                                    <div class="oe_avatar">
+                                        <field name="id_proof" filename="id_proof_filename" class="oe_avatar"/>
+                                        <div class="oe_avatar_upload">
+                                            <span class="fa fa-pencil"/>
+                                        </div>
+                                    </div>
+                                </group>
+                                <group>
+                                    <label for="contract_document" string="Lease Agreement"/>
+                                    <div class="oe_avatar">
+                                        <field name="contract_document" filename="contract_document_filename" class="oe_avatar"/>
+                                        <div class="oe_avatar_upload">
+                                            <span class="fa fa-pencil"/>
+                                        </div>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Payments" attrs="{'invisible': [('id', '=', False)]}">
+                            <field name="id" invisible="1"/>
+                            <field name="payment_ids" nolabel="1">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="payment_type"/>
+                                    <field name="state"/>
+                                    <field name="ref" string="Reference"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tenant Kanban View -->
+    <record id="view_tenant_kanban" model="ir.ui.view">
+        <field name="name">real.estate.tenant.kanban</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="lease_status">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="lease_start_date"/>
+                <field name="lease_end_date"/>
+                <field name="monthly_rent"/>
+                <field name="lease_status"/>
+                <field name="days_remaining"/>
+                <field name="partner_id"/>
+                
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('res.partner', 'image_128', record.partner_id.raw_value)" 
+                                     t-att-alt="record.name.value" 
+                                     t-att-title="record.name.value"
+                                     class="oe_avatar" style="width: 90px; height: 90px;"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="text-muted">
+                                    <div><field name="property_id"/></div>
+                                    <div>
+                                        <span>Lease: </span>
+                                        <field name="lease_start_date"/> - <field name="lease_end_date"/>
+                                    </div>
+                                    <div>
+                                        <span>Rent: </span>
+                                        <field name="monthly_rent" widget="monetary" options="{'display_currency': record.currency_id.raw_value}"/>
+                                        <span> /month</span>
+                                    </div>
+                                    <div>
+                                        <span>Status: </span>
+                                        <span t-attf-class="fa fa-circle text-{{ 'success' if record.lease_status.raw_value == 'active' else 'danger' if record.lease_status.raw_value == 'expired' else 'info' if record.lease_status.raw_value == 'draft' else 'default' }}"></span>
+                                        <field name="lease_status"/>
+                                        <span t-if="record.lease_status.raw_value == 'active'">
+                                            (<field name="days_remaining"/> days left)
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Tenant Search View -->
+    <record id="view_tenant_search" model="ir.ui.view">
+        <field name="name">real.estate.tenant.search</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Tenant" filter_domain="['|', ('name', 'ilike', self), ('partner_id.name', 'ilike', self)]"/>
+                <field name="property_id" string="Property"/>
+                <filter string="Active Leases" name="active" domain="[('lease_status', '=', 'active')]"/>
+                <filter string="Expired Leases" name="expired" domain="[('lease_status', '=', 'expired')]"/>
+                <filter string="Draft Leases" name="draft" domain="[('lease_status', '=', 'draft')]"/>
+                <filter string="Terminated Leases" name="terminated" domain="[('lease_status', '=', 'terminated')]"/>
+                <filter string="Lease Ending Soon" name="ending_soon" domain="[('lease_end_date', '<=', (context_today() + relativedelta(days=30)).strftime('%%Y-%%m-%%d')), ('lease_end_date', '>=', context_today().strftime('%%Y-%%m-%%d')), ('lease_status', '=', 'active')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Lease Status" name="group_by_status" context="{'group_by': 'lease_status'}"/>
+                    <filter string="Property" name="group_by_property" context="{'group_by': 'property_id'}"/>
+                    <filter string="Agent" name="group_by_agent" context="{'group_by': 'property_id.agent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tenant Action -->
+    <record id="action_tenant" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">real_estate.tenant</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No tenants found. Let's create one!
+            </p>
+        </field>
+    </record>
+
+    <!-- Tenant Menu -->
+    <menuitem id="menu_tenant_main" name="Tenants" parent="menu_property_root" action="action_tenant" sequence="20"/>
+    
+    <!-- Action to create a new tenant from a property -->
+    <record id="action_tenant_from_property" model="ir.actions.act_window">
+        <field name="name">New Tenant</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">real_estate.tenant</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_property_id': active_id}</field>
+    </record>
+
+    <!-- Server action to send lease reminders -->
+    <record id="action_send_lease_reminders" model="ir.actions.server">
+        <field name="name">Send Lease Reminders</field>
+        <field name="model_id" ref="model_real_estate_tenant"/>
+        <field name="binding_model_id" ref="model_real_estate_tenant"/>
+        <field name="state">code</field>
+        <field name="code">
+            model._cron_check_lease_expiry()
+        </field>
+    </record>
+
+    <!-- Scheduled Action for Lease Reminders -->
+    <record id="ir_cron_lease_reminder" model="ir.cron">
+        <field name="name">Real Estate: Send Lease Reminders</field>
+        <field name="model_id" ref="model_real_estate_tenant"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_lease_expiry()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

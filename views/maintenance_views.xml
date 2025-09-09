@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintenance Request Tree View -->
+    <record id="view_maintenance_request_tree" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.request.tree</field>
+        <field name="model">real_estate.maintenance.request</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'cancelled'" 
+                  decoration-success="state == 'done'" 
+                  decoration-info="state == 'draft'" 
+                  decoration-warning="state == 'in_progress'"
+                  decoration-danger="state == 'pending'">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="category_id"/>
+                <field name="priority"/>
+                <field name="state" widget="statusbar"/>
+                <field name="request_date"/>
+                <field name="scheduled_date"/>
+                <field name="assigned_to_id"/>
+                <field name="total_cost"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Form View -->
+    <record id="view_maintenance_request_form" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.request.form</field>
+        <field name="model">real_estate.maintenance.request</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Request">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,in_progress,done,cancelled" 
+                           statusbar_colors='{"draft": "blue", "pending": "red", "in_progress": "orange", "done": "green", "cancelled": "gray"}'/>
+                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" 
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_start" type="object" string="Start Work" 
+                            attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                    <button name="action_complete" type="object" string="Mark as Done" 
+                            attrs="{'invisible': [('state', '!=', 'in_progress')]}" class="oe_highlight"/>
+                    <button name="action_cancel" type="object" string="Cancel" 
+                            attrs="{'invisible': [('state', 'in', ['done', 'cancelled'])]}" class="oe_danger"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="category_id"/>
+                            <field name="priority"/>
+                            <field name="request_date"/>
+                            <field name="scheduled_date"/>
+                        </group>
+                        <group>
+                            <field name="state" invisible="1"/>
+                            <field name="assigned_to_id"/>
+                            <field name="vendor_id" options="{'no_create': True}"/>
+                            <field name="total_cost"/>
+                            <field name="actual_hours"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" placeholder="Describe the maintenance issue in detail..."/>
+                        </page>
+                        <page string="Costs">
+                            <group>
+                                <field name="labor_cost"/>
+                                <field name="material_cost"/>
+                                <field name="other_costs"/>
+                                <field name="total_cost" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Images">
+                            <field name="image_1920" widget="image" class="oe_avatar" options='{"preview_image": "image_1024"}'/>
+                            <field name="image_attachments_placeholder" nolabel="1">
+                                <div class="oe_attachment" name="image_attachments">
+                                    <div class="o_attachment_preview_container" name="image_attachments_preview">
+                                        <div t-foreach="record.image_attachments.raw_value" t-as="attachment" class="o_attachment_preview" style="display: inline-block; margin: 5px;">
+                                            <img t-att-src="'/web/image/ir.attachment/' + attachment.id + '/datas'" style="max-height: 100px; max-width: 100px;"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </field>
+                        </page>
+                        <page string="Chatter">
+                            <field name="message_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Request Search View -->
+    <record id="view_maintenance_request_search" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.request.search</field>
+        <field name="model">real_estate.maintenance.request</field>
+        <field name="arch" type="xml">
+            <search string="Maintenance Requests">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="category_id"/>
+                <filter string="Pending" name="pending" domain="[('state','=','pending')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Completed" name="done" domain="[('state','=','done')]"/>
+                <filter string="Overdue" name="overdue" domain="[('scheduled_date', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', 'not in', ['done', 'cancelled'])]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Assigned To" name="group_assigned" context="{'group_by': 'assigned_to_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Maintenance Category Tree View -->
+    <record id="view_maintenance_category_tree" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.category.tree</field>
+        <field name="model">real_estate.maintenance.category</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Maintenance Category Form View -->
+    <record id="view_maintenance_category_form" model="ir.ui.view">
+        <field name="name">real.estate.maintenance.category.form</field>
+        <field name="model">real_estate.maintenance.category</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Category">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_maintenance_request" model="ir.actions.act_window">
+        <field name="name">Maintenance Requests</field>
+        <field name="res_model">real_estate.maintenance.request</field>
+        <field name="view_mode">tree,form,kanban,calendar,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No maintenance requests yet.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_maintenance_category" model="ir.actions.act_window">
+        <field name="name">Maintenance Categories</field>
+        <field name="res_model">real_estate.maintenance.category</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No maintenance categories yet.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_maintenance_root" name="Maintenance" sequence="30"/>
+    
+    <menuitem id="menu_maintenance_requests" 
+              name="Maintenance Requests" 
+              parent="menu_maintenance_root" 
+              action="action_maintenance_request"
+              sequence="10"/>
+              
+    <menuitem id="menu_maintenance_categories" 
+              name="Categories" 
+              parent="menu_maintenance_root" 
+              action="action_maintenance_category"
+              sequence="20"/>
+
+    <!-- Add Maintenance smart button to property form -->
+    <record id="property_form_view_inherit_maintenance" model="ir.ui.view">
+        <field name="name">property.form.view.inherit.maintenance</field>
+        <field name="model">real_estate.property</field>
+        <field name="inherit_id" ref="real_estate_management.view_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='tenants']" position="after">
+                <page string="Maintenance" name="maintenance">
+                    <field name="maintenance_ids" context="{'default_property_id': id}">
+                        <tree>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="state"/>
+                            <field name="request_date"/>
+                            <field name="scheduled_date"/>
+                            <field name="total_cost"/>
+                        </tree>
+                        <form>
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_create_maintenance" type="object" 
+                                        class="oe_stat_button" icon="fa-wrench">
+                                    <field name="maintenance_count" widget="statinfo" string="New Maintenance"/>
+                                </button>
+                            </div>
+                            <field name="maintenance_ids" mode="kanban" context="{'default_property_id': id}">
+                                <kanban>
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="category_id"/>
+                                    <field name="state"/>
+                                    <field name="scheduled_date"/>
+                                    <templates>
+                                        <t t-name="kanban-box">
+                                            <div class="oe_kanban_global_click">
+                                                <div class="o_kanban_record_top">
+                                                    <div class="o_kanban_record_title">
+                                                        <field name="name"/>
+                                                    </div>
+                                                    <div class="o_kanban_record_bottom">
+                                                        <div class="oe_kanban_bottom_left">
+                                                            <field name="category_id"/>
+                                                        </div>
+                                                        <div class="oe_kanban_bottom_right">
+                                                            <field name="state" widget="statusbar"/>
+                                                        </div>
+                                                    </div>
+                                                    <div class="o_kanban_record_bottom">
+                                                        <div class="oe_kanban_date">
+                                                            <i class="fa fa-calendar"/>
+                                                            <field name="scheduled_date"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

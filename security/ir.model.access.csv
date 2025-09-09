@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_real_estate_property,real_estate.property,model_real_estate_property,real_estate.group_property_user,1,1,1,1
+access_real_estate_tenant,real_estate.tenant,model_real_estate_tenant,real_estate.group_property_user,1,1,1,1
+access_real_estate_maintenance,real_estate.maintenance,model_real_estate_maintenance,real_estate.group_property_user,1,1,1,1
+access_real_estate_maintenance_category,real_estate.maintenance.category,model_real_estate_maintenance_category,real_estate.group_property_manager,1,1,1,1
+
+# Property User (basic access)
+access_real_estate_property_user,real_estate.property,model_real_estate_property,real_estate.group_property_user,1,1,1,0
+access_real_estate_tenant_user,real_estate.tenant,model_real_estate_tenant,real_estate.group_property_user,1,1,1,0
+access_real_estate_maintenance_user,real_estate.maintenance,model_real_estate_maintenance,real_estate.group_property_user,1,1,1,0
+
+# Property Manager (full access)
+access_real_estate_property_manager,real_estate.property,model_real_estate_property,real_estate.group_property_manager,1,1,1,1
+access_real_estate_tenant_manager,real_estate.tenant,model_real_estate_tenant,real_estate.group_property_manager,1,1,1,1
+access_real_estate_maintenance_manager,real_estate.maintenance,model_real_estate_maintenance,real_estate.group_property_manager,1,1,1,1

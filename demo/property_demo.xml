@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Property Types -->
+    <record id="property_type_apartment" model="real_estate.property.type">
+        <field name="name">Apartment</field>
+        <field name="description">Residential unit within a larger building</field>
+    </record>
+    
+    <record id="property_type_house" model="real_estate.property.type">
+        <field name="name">House</field>
+        <field name="description">Single-family residential property</field>
+    </record>
+    
+    <record id="property_type_commercial" model="real_estate.property.type">
+        <field name="name">Commercial</field>
+        <field name="description">Business or retail space</field>
+    </record>
+
+    <!-- Properties -->
+    <record id="property_1" model="real_estate.property">
+        <field name="name">Luxury Apartment Downtown</field>
+        <field name="property_type_id" ref="property_type_apartment"/>
+        <field name="address">123 Main St, New York, NY 10001</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="area">120</field>
+        <field name="price">350000.00</field>
+        <field name="status">available</field>
+        <field name="description">Beautiful luxury apartment in the heart of the city</field>
+    </record>
+    
+    <record id="property_2" model="real_estate.property">
+        <field name="name">Suburban Family Home</field>
+        <field name="property_type_id" ref="property_type_house"/>
+        <field name="address">456 Oak Ave, Boston, MA 02108</field>
+        <field name="bedrooms">4</field>
+        <field name="bathrooms">2.5</field>
+        <field name="area">250</field>
+        <field name="price">550000.00</field>
+        <field name="status">available</field>
+        <field name="description">Spacious family home in a quiet neighborhood</field>
+    </record>
+    
+    <record id="property_3" model="real_estate.property">
+        <field name="name">Downtown Office Space</field>
+        <field name="property_type_id" ref="property_type_commercial"/>
+        <field name="address">789 Business Blvd, Chicago, IL 60601</field>
+        <field name="area">500</field>
+        <field name="price">1200000.00</field>
+        <field name="status">available</field>
+        <field name="description">Modern office space in the financial district</field>
+    </record>
+</odoo>
